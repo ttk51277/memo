@@ -4,25 +4,25 @@
 
 ## macOS
 
-下载 `好狗狗-mac.zip`，解压后有两种运行方式：
+下载 `memo-mac.zip`，解压后有两种运行方式：
 
 | 方式 | 操作 | 效果 |
 | --- | --- | --- |
 | 原生 App（推荐） | 双击 `好狗狗.app` | 真正的桌面置顶窗口，逐字打字 + 光标闪烁 + 系统提示音，可拖动、点窗口重播 |
-| 一键脚本 | 双击 `好狗狗-mac.command` | 自动启动 App；失败时退回系统对话框版 |
+| 一键脚本 | 双击 `memo-mac.command` | 自动启动 App；失败时退回系统对话框版 |
 
 首次运行若提示「无法验证开发者」（因为 App 没有 Apple 开发者签名，从网上下载后系统会拦）：
 - 右键 `好狗狗.app` → 打开 → 再点「打开」；或
 - 「系统设置 → 隐私与安全性」底部点「仍要打开」；或
-- 直接用 `好狗狗-mac.command` —— 它会立刻弹出系统对话框版（写着「好狗狗」+ `FROM: 姐姐`），永远不会被拦。
+- 直接用 `memo-mac.command` —— 它会立刻弹出系统对话框版（写着「好狗狗」+ `FROM: 姐姐`），永远不会被拦。
 
-备用脚本 `好狗狗.command` 只用系统自带的 osascript，不需要任何编译环境。
+备用脚本 `memo.command` 只用系统自带的 osascript，不需要任何编译环境。
 
 App 为通用二进制（Apple Silicon + Intel），macOS 10.13 及以上均可运行。
 
 ## Windows
 
-下载 `好狗狗.hta`，双击运行（系统自带 HTML Application 运行环境，无需安装）。若被拦截，右键 → 打开方式 → 「Microsoft HTML Application Host」。
+下载 `memo.hta`，双击运行（系统自带 HTML Application 运行环境，无需安装）。若被拦截，右键 → 打开方式 → 「Microsoft HTML Application Host」。
 
 ## 网页版
 
