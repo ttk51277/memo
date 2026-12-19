@@ -5,138 +5,292 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>好狗狗</title>
 <style>
+  :root {
+    --ink: #f2f2f2;
+    --ink-dim: #9a9a9a;
+    --bg: #000;
+    --edge-light: #e8e8e8;
+    --edge-dark: #3a3a3a;
+    --title-bg: #c8c8c8;
+    --title-fg: #000;
+  }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
-    background: #f4f4f5;
+    background:
+      repeating-linear-gradient(0deg, #0b0b0b 0 2px, #050505 2px 4px);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    font-family: "Zpix", "PingFang SC", "Microsoft YaHei", "SimSun", monospace;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h1v1h-1zM1 7h1v1h-1zM1 8h1v1h-1zM1 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1z' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E") 0 0, auto;
   }
-  /* 小弹窗本体 */
+
+  /* ---------- 弹窗：Win95 风格 ---------- */
   .popup {
+    position: relative;
+    width: 340px;
     background: #000;
-    color: #fff;
-    border-radius: 14px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
-    min-width: 300px;
-    overflow: hidden;
-    animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 2px solid #000;
+    box-shadow:
+      inset 2px 2px 0 var(--edge-light),
+      inset -2px -2px 0 var(--edge-dark),
+      4px 4px 0 rgba(0, 0, 0, 0.9),
+      8px 8px 0 rgba(255, 255, 255, 0.08);
+    image-rendering: pixelated;
+    animation: popIn 0.12s steps(3) both;
   }
   @keyframes popIn {
-    0%   { transform: scale(0.6); opacity: 0; }
+    0%   { transform: scale(0.5); opacity: 0; }
     100% { transform: scale(1);   opacity: 1; }
   }
   .popup.shake {
-    animation: shake 0.35s ease-in-out;
+    animation: shake 0.28s steps(4);
   }
   @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25%      { transform: translateX(-6px); }
-    75%      { transform: translateX(6px); }
+    0%, 100% { transform: translate(0, 0); }
+    25%      { transform: translate(-3px, 0); }
+    50%      { transform: translate(3px, 0); }
+    75%      { transform: translate(-2px, 0); }
   }
+
+  /* 标题栏：灰底黑字，点阵感 */
   .titlebar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    background: #1a1a1a;
-    border-bottom: 1px solid #2a2a2a;
+    gap: 8px;
+    padding: 4px 6px 4px 8px;
+    background: var(--title-bg);
+    color: var(--title-fg);
+    border-bottom: 2px solid #000;
   }
-  .dots { display: flex; gap: 7px; }
-  .dot { width: 11px; height: 11px; border-radius: 50%; }
-  .dot.r { background: #ff5f57; }
-  .dot.y { background: #febc2e; }
-  .dot.g { background: #28c840; }
   .title {
+    flex: 1;
     font-size: 13px;
-    color: #bbb;
-    letter-spacing: 1px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
   }
   .close {
-    width: 22px; height: 22px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: #bbb;
-    font-size: 16px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    background: #000;
+    color: #fff;
+    border: 2px solid #000;
+    box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #555;
+    font-family: inherit;
+    font-size: 14px;
     line-height: 1;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
+    cursor: inherit;
+    display: grid;
+    place-items: center;
   }
-  .close:hover { background: #ff3b30; color: #fff; }
+  .close:active {
+    box-shadow: inset -2px -2px 0 #fff, inset 2px 2px 0 #555;
+  }
+
+  /* 弹窗内容区：纯黑底、白色点阵字 */
   .body {
-    padding: 36px 48px 40px;
+    padding: 34px 20px 30px;
     text-align: center;
+    background: #000;
   }
   .text {
-    font-size: 44px;
+    font-size: 42px;
     font-weight: 800;
-    letter-spacing: 10px;
+    letter-spacing: 12px;
+    text-indent: 12px; /* 抵消最后一个字后面的字距 */
     color: #fff;
-    text-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
+    line-height: 1;
     user-select: none;
+    -webkit-font-smoothing: none;
+    text-shadow: 2px 2px 0 #444;
+    min-height: 44px;
+  }
+  /* 打字机光标：方块闪烁 */
+  .cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.95em;
+    margin-left: 2px;
+    background: #fff;
+    vertical-align: -0.08em;
+    animation: blink 0.9s steps(1) infinite;
+  }
+  @keyframes blink {
+    0%, 49%   { opacity: 1; }
+    50%, 100% { opacity: 0; }
   }
   .hint {
-    margin-top: 18px;
-    font-size: 12px;
-    color: #888;
+    margin-top: 20px;
+    font-size: 11px;
+    color: var(--ink-dim);
     letter-spacing: 1px;
+    font-family: "Courier New", monospace;
+    white-space: nowrap;
+    min-height: 14px;
+  }
+
+  /* 弹窗底部的状态条 */
+  .statusbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 8px;
+    background: #000;
+    border-top: 2px solid var(--edge-dark);
+    font-family: "Courier New", monospace;
+    font-size: 10px;
+    color: var(--ink-dim);
+    letter-spacing: 1px;
+  }
+
+  /* 页面底部的提示 */
+  .footer {
+    position: fixed;
+    bottom: 14px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    color: #666;
+    letter-spacing: 2px;
+  }
+  .footer::after {
+    content: "_";
+    animation: blink 0.9s steps(1) infinite;
   }
 </style>
 </head>
 <body>
   <div class="popup" id="popup" role="dialog" aria-label="好狗狗">
     <div class="titlebar">
-      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
       <span class="title">好狗狗.exe</span>
       <button class="close" id="close" aria-label="关闭">×</button>
     </div>
     <div class="body">
-      <div class="text" id="text">好狗狗</div>
-      <div class="hint" id="hint">点空白处可以再弹一次</div>
+      <div class="text" id="text"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+    <div class="statusbar">
+      <span>README.TXT</span>
+      <span id="clock">00:00:00</span>
     </div>
   </div>
+  <div class="footer">CLICK ANYWHERE TO REOPEN</div>
+
 <script>
   (function () {
     var popup = document.getElementById("popup");
     var closeBtn = document.getElementById("close");
     var hint = document.getElementById("hint");
+    var textEl = document.getElementById("text");
+    var clock = document.getElementById("clock");
+
+    var WORD = "好狗狗";
+    var typingTimer = null;
+
+    // 打字机效果：一个字一个字蹦出来，末尾带方块光标
+    function typeWord(done) {
+      clearInterval(typingTimer);
+      textEl.innerHTML = "";
+      var cursor = document.createElement("span");
+      cursor.className = "cursor";
+      var i = 0;
+
+      function tick() {
+        if (i < WORD.length) {
+          textEl.insertBefore(document.createTextNode(WORD.charAt(i)), cursor);
+          textEl.appendChild(cursor);
+          i++;
+          // 打字音效
+          beep(900 + i * 120, 0.03, 0.06);
+        } else {
+          clearInterval(typingTimer);
+          typingTimer = null;
+          if (done) done();
+        }
+      }
+      tick();
+      typingTimer = setInterval(tick, 140);
+    }
+
+    // 复古蜂鸣（Web Audio），静默失败
+    var audioCtx = null;
+    function beep(freq, dur, vol) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.value = freq;
+        gain.gain.value = vol;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) { /* 浏览器不允许自动播放就算了 */ }
+    }
+
+    function setHint(msg) { hint.textContent = msg; }
 
     function closePopup(e) {
-      e.stopPropagation();
-      popup.style.transition = "transform 0.22s ease, opacity 0.22s ease";
-      popup.style.transform = "scale(0.8)";
+      if (e) e.stopPropagation();
+      beep(220, 0.08, 0.05);
+      popup.style.transition = "transform 0.12s steps(2), opacity 0.12s steps(2)";
+      popup.style.transform = "scale(0.6)";
       popup.style.opacity = "0";
       setTimeout(function () {
         popup.style.display = "none";
         popup.style.transition = "";
         popup.style.transform = "";
         popup.style.opacity = "";
-        hint.textContent = "已经关掉啦，点这里可以再弹一次";
-      }, 220);
+        setHint("窗口已关闭 - 点击任意处重新打开");
+      }, 130);
     }
 
     function reopen() {
       popup.style.display = "";
-      // 重新触发入场动画
       popup.classList.remove("shake");
       void popup.offsetWidth;
       popup.classList.add("shake");
-      hint.textContent = "点空白处可以再弹一次";
+      setHint("正在输入...");
+      typeWord(function () {
+        setHint(">> 好狗狗 已就绪 <<");
+      });
     }
 
     closeBtn.addEventListener("click", closePopup);
+
     popup.addEventListener("click", function (e) {
       if (e.target === closeBtn) return;
-      // 点弹窗主体：晃一下
       popup.classList.remove("shake");
       void popup.offsetWidth;
       popup.classList.add("shake");
+      beep(660, 0.05, 0.05);
     });
-    document.body.addEventListener("click", function (e) {
+
+    document.body.addEventListener("click", function () {
       if (popup.style.display === "none") reopen();
+    });
+
+    // 状态栏时钟：DOS 风格的 HH:MM:SS
+    function pad(n) { return n < 10 ? "0" + n : "" + n; }
+    function tickClock() {
+      var d = new Date();
+      clock.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // 首次进入：自动弹出并打字
+    setHint("正在输入...");
+    typeWord(function () {
+      setHint(">> 好狗狗 已就绪 <<");
     });
   })();
 </script>
