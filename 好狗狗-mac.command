@@ -1,17 +1,13 @@
 #!/bin/bash
 # 好狗狗 · macOS 一键版
-# 优先运行原生 App（带打字机效果）；若 App 无法启动，自动退回系统对话框版。
+# 同时做两件事：
+#   1) 尝试启动原生 App（带打字机效果）—— 若被 Gatekeeper 拦，系统会静默拒绝，不打扰用户
+#   2) 立刻弹出系统对话框版（osascript 是系统自带程序，永远不会被拦）
+# 所以无论哪种情况，用户都一定能看到「好狗狗」。
 cd "$(dirname "$0")" || exit 1
 
-APP="好狗狗.app"
-
-if [ -d "$APP" ]; then
-  open "$APP" 2>/dev/null
-  sleep 2
-  if pgrep -x haogougou >/dev/null 2>&1; then
-    exit 0
-  fi
+if [ -d "好狗狗.app" ]; then
+  open "好狗狗.app" >/dev/null 2>&1 &
 fi
 
-echo "原生 App 未能启动，改用系统对话框版…"
-bash "好狗狗.command"
+exec bash "好狗狗.command"
