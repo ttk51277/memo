@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>好狗狗</title>
+<title>新留言</title>
 <style>
   :root {
     --ink: #f2f2f2;
     --ink-dim: #9a9a9a;
-    --bg: #000;
     --edge-light: #e8e8e8;
     --edge-dark: #3a3a3a;
     --title-bg: #c8c8c8;
     --title-fg: #000;
+    --field-bg: #0a0a0a;
+    --field-border: #555;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
-    background:
-      repeating-linear-gradient(0deg, #0b0b0b 0 2px, #050505 2px 4px);
+    background: repeating-linear-gradient(0deg, #0b0b0b 0 2px, #050505 2px 4px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -29,7 +29,7 @@
   /* ---------- 弹窗：Win95 风格 ---------- */
   .popup {
     position: relative;
-    width: 340px;
+    width: 380px;
     background: #000;
     border: 2px solid #000;
     box-shadow:
@@ -44,9 +44,7 @@
     0%   { transform: scale(0.5); opacity: 0; }
     100% { transform: scale(1);   opacity: 1; }
   }
-  .popup.shake {
-    animation: shake 0.28s steps(4);
-  }
+  .popup.shake { animation: shake 0.28s steps(4); }
   @keyframes shake {
     0%, 100% { transform: translate(0, 0); }
     25%      { transform: translate(-3px, 0); }
@@ -54,7 +52,7 @@
     75%      { transform: translate(-2px, 0); }
   }
 
-  /* 标题栏：灰底黑字，点阵感 */
+  /* 标题栏 */
   .titlebar {
     display: flex;
     align-items: center;
@@ -92,29 +90,49 @@
     box-shadow: inset -2px -2px 0 #fff, inset 2px 2px 0 #555;
   }
 
-  /* 弹窗内容区：纯黑底、白色点阵字 */
+  /* 弹窗内容区 */
   .body {
-    padding: 34px 20px 30px;
-    text-align: center;
+    padding: 26px 22px 24px;
     background: #000;
   }
-  .text {
-    font-size: 42px;
+
+  /* 留言内容：输入框 */
+  .field {
+    position: relative;
+    background: var(--field-bg);
+    border: 2px solid var(--field-border);
+    box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.8);
+    padding: 20px 18px 18px;
+    min-height: 92px;
+  }
+  .field-label {
+    position: absolute;
+    top: -9px;
+    left: 12px;
+    padding: 0 6px;
+    background: #000;
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 1px;
+    font-family: "Courier New", monospace;
+  }
+  .msg {
+    font-size: 36px;
     font-weight: 800;
-    letter-spacing: 12px;
-    text-indent: 12px; /* 抵消最后一个字后面的字距 */
+    letter-spacing: 10px;
     color: #fff;
-    line-height: 1;
+    line-height: 1.2;
     user-select: none;
     -webkit-font-smoothing: none;
     text-shadow: 2px 2px 0 #444;
     min-height: 44px;
+    white-space: nowrap;
   }
-  /* 打字机光标：方块闪烁 */
+  /* 打字光标：方块闪烁 */
   .cursor {
     display: inline-block;
-    width: 0.55em;
-    height: 0.95em;
+    width: 0.5em;
+    height: 0.92em;
     margin-left: 2px;
     background: #fff;
     vertical-align: -0.08em;
@@ -124,17 +142,42 @@
     0%, 49%   { opacity: 1; }
     50%, 100% { opacity: 0; }
   }
-  .hint {
-    margin-top: 20px;
-    font-size: 11px;
+  /* 输入中的静态光标（打字时一直亮） */
+  .cursor.solid { animation: none; opacity: 1; }
+
+  /* 留言人一行 */
+  .from-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px dashed #333;
+    font-family: "Courier New", monospace;
+    font-size: 13px;
     color: var(--ink-dim);
     letter-spacing: 1px;
-    font-family: "Courier New", monospace;
-    white-space: nowrap;
-    min-height: 14px;
+    min-height: 24px;
+  }
+  .from-label { color: #666; }
+  .from-name {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    font-family: "Zpix", "PingFang SC", "Microsoft YaHei", "SimSun", monospace;
+    -webkit-font-smoothing: none;
+    text-shadow: 1px 1px 0 #444;
+  }
+  .from-name .cursor { width: 0.55em; height: 1em; vertical-align: -0.15em; }
+  .stamp {
+    margin-left: auto;
+    font-size: 11px;
+    color: #555;
+    letter-spacing: 1px;
   }
 
-  /* 弹窗底部的状态条 */
+  /* 底部状态栏 */
   .statusbar {
     display: flex;
     justify-content: space-between;
@@ -147,7 +190,7 @@
     letter-spacing: 1px;
   }
 
-  /* 页面底部的提示 */
+  /* 页面底部提示 */
   .footer {
     position: fixed;
     bottom: 14px;
@@ -166,17 +209,29 @@
 </style>
 </head>
 <body>
-  <div class="popup" id="popup" role="dialog" aria-label="好狗狗">
+  <div class="popup" id="popup" role="dialog" aria-label="新留言">
     <div class="titlebar">
-      <span class="title">好狗狗.exe</span>
+      <span class="title">新留言</span>
       <button class="close" id="close" aria-label="关闭">×</button>
     </div>
+
     <div class="body">
-      <div class="text" id="text"></div>
-      <div class="hint" id="hint"></div>
+      <!-- 输入框：逐字打出留言内容 -->
+      <div class="field">
+        <span class="field-label">MESSAGE</span>
+        <div class="msg" id="msg"></div>
+      </div>
+
+      <!-- 留言人 -->
+      <div class="from-row" id="fromRow">
+        <span class="from-label">FROM:</span>
+        <span class="from-name" id="fromName"></span>
+        <span class="stamp" id="stamp"></span>
+      </div>
     </div>
+
     <div class="statusbar">
-      <span>README.TXT</span>
+      <span>MEMO.TXT</span>
       <span id="clock">00:00:00</span>
     </div>
   </div>
@@ -186,37 +241,15 @@
   (function () {
     var popup = document.getElementById("popup");
     var closeBtn = document.getElementById("close");
-    var hint = document.getElementById("hint");
-    var textEl = document.getElementById("text");
+    var msgEl = document.getElementById("msg");
+    var fromNameEl = document.getElementById("fromName");
+    var fromRow = document.getElementById("fromRow");
+    var stampEl = document.getElementById("stamp");
     var clock = document.getElementById("clock");
 
-    var WORD = "好狗狗";
+    var MESSAGE = "好狗狗";
+    var SENDER = "姐姐";
     var typingTimer = null;
-
-    // 打字机效果：一个字一个字蹦出来，末尾带方块光标
-    function typeWord(done) {
-      clearInterval(typingTimer);
-      textEl.innerHTML = "";
-      var cursor = document.createElement("span");
-      cursor.className = "cursor";
-      var i = 0;
-
-      function tick() {
-        if (i < WORD.length) {
-          textEl.insertBefore(document.createTextNode(WORD.charAt(i)), cursor);
-          textEl.appendChild(cursor);
-          i++;
-          // 打字音效
-          beep(900 + i * 120, 0.03, 0.06);
-        } else {
-          clearInterval(typingTimer);
-          typingTimer = null;
-          if (done) done();
-        }
-      }
-      tick();
-      typingTimer = setInterval(tick, 140);
-    }
 
     // 复古蜂鸣（Web Audio），静默失败
     var audioCtx = null;
@@ -236,10 +269,60 @@
       } catch (e) { /* 浏览器不允许自动播放就算了 */ }
     }
 
-    function setHint(msg) { hint.textContent = msg; }
+    function makeCursor(solid) {
+      var c = document.createElement("span");
+      c.className = "cursor" + (solid ? " solid" : "");
+      return c;
+    }
+
+    // 打字机：往 el 里逐字敲入 text，结束后执行 done
+    function typeInto(el, text, interval, freqBase, done) {
+      el.innerHTML = "";
+      var cursor = makeCursor(true);
+      el.appendChild(cursor);
+      var i = 0;
+      var timer = setInterval(function () {
+        if (i < text.length) {
+          el.insertBefore(document.createTextNode(text.charAt(i)), cursor);
+          el.appendChild(cursor);
+          i++;
+          beep(freqBase + i * 90, 0.035, 0.055);
+        } else {
+          clearInterval(timer);
+          cursor.className = "cursor"; // 打完变成闪烁光标
+          if (done) done();
+        }
+      }, interval);
+      return timer;
+    }
+
+    function pad(n) { return n < 10 ? "0" + n : "" + n; }
+    function nowStamp() {
+      var d = new Date();
+      return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    }
+
+    // 播放整条留言：先敲内容，再落款“姐姐”
+    function playMessage() {
+      clearInterval(typingTimer);
+      msgEl.innerHTML = "";
+      fromNameEl.innerHTML = "";
+      stampEl.textContent = "";
+      fromRow.style.opacity = "0.25";
+
+      typingTimer = typeInto(msgEl, MESSAGE, 150, 880, function () {
+        // 内容敲完，落款行亮起，再敲“姐姐”
+        fromRow.style.opacity = "1";
+        typingTimer = typeInto(fromNameEl, SENDER, 160, 660, function () {
+          stampEl.textContent = nowStamp();
+          beep(1200, 0.06, 0.05); // 留言完成的提示音
+        });
+      });
+    }
 
     function closePopup(e) {
       if (e) e.stopPropagation();
+      clearInterval(typingTimer);
       beep(220, 0.08, 0.05);
       popup.style.transition = "transform 0.12s steps(2), opacity 0.12s steps(2)";
       popup.style.transform = "scale(0.6)";
@@ -249,7 +332,6 @@
         popup.style.transition = "";
         popup.style.transform = "";
         popup.style.opacity = "";
-        setHint("窗口已关闭 - 点击任意处重新打开");
       }, 130);
     }
 
@@ -258,10 +340,7 @@
       popup.classList.remove("shake");
       void popup.offsetWidth;
       popup.classList.add("shake");
-      setHint("正在输入...");
-      typeWord(function () {
-        setHint(">> 好狗狗 已就绪 <<");
-      });
+      playMessage();
     }
 
     closeBtn.addEventListener("click", closePopup);
@@ -278,20 +357,13 @@
       if (popup.style.display === "none") reopen();
     });
 
-    // 状态栏时钟：DOS 风格的 HH:MM:SS
-    function pad(n) { return n < 10 ? "0" + n : "" + n; }
-    function tickClock() {
-      var d = new Date();
-      clock.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
-    }
+    // 状态栏时钟
+    function tickClock() { clock.textContent = nowStamp(); }
     tickClock();
     setInterval(tickClock, 1000);
 
-    // 首次进入：自动弹出并打字
-    setHint("正在输入...");
-    typeWord(function () {
-      setHint(">> 好狗狗 已就绪 <<");
-    });
+    // 首次进入自动播放
+    playMessage();
   })();
 </script>
 </body>
