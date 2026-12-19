@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>好狗狗</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #f4f4f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  }
+  /* 小弹窗本体 */
+  .popup {
+    background: #000;
+    color: #fff;
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    min-width: 300px;
+    overflow: hidden;
+    animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    0%   { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1);   opacity: 1; }
+  }
+  .popup.shake {
+    animation: shake 0.35s ease-in-out;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25%      { transform: translateX(-6px); }
+    75%      { transform: translateX(6px); }
+  }
+  .titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #1a1a1a;
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .dots { display: flex; gap: 7px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; }
+  .dot.y { background: #febc2e; }
+  .dot.g { background: #28c840; }
+  .title {
+    font-size: 13px;
+    color: #bbb;
+    letter-spacing: 1px;
+  }
+  .close {
+    width: 22px; height: 22px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #bbb;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .close:hover { background: #ff3b30; color: #fff; }
+  .body {
+    padding: 36px 48px 40px;
+    text-align: center;
+  }
+  .text {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: 10px;
+    color: #fff;
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
+    user-select: none;
+  }
+  .hint {
+    margin-top: 18px;
+    font-size: 12px;
+    color: #888;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+  <div class="popup" id="popup" role="dialog" aria-label="好狗狗">
+    <div class="titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="title">好狗狗.exe</span>
+      <button class="close" id="close" aria-label="关闭">×</button>
+    </div>
+    <div class="body">
+      <div class="text" id="text">好狗狗</div>
+      <div class="hint" id="hint">点空白处可以再弹一次</div>
+    </div>
+  </div>
+<script>
+  (function () {
+    var popup = document.getElementById("popup");
+    var closeBtn = document.getElementById("close");
+    var hint = document.getElementById("hint");
+
+    function closePopup(e) {
+      e.stopPropagation();
+      popup.style.transition = "transform 0.22s ease, opacity 0.22s ease";
+      popup.style.transform = "scale(0.8)";
+      popup.style.opacity = "0";
+      setTimeout(function () {
+        popup.style.display = "none";
+        popup.style.transition = "";
+        popup.style.transform = "";
+        popup.style.opacity = "";
+        hint.textContent = "已经关掉啦，点这里可以再弹一次";
+      }, 220);
+    }
+
+    function reopen() {
+      popup.style.display = "";
+      // 重新触发入场动画
+      popup.classList.remove("shake");
+      void popup.offsetWidth;
+      popup.classList.add("shake");
+      hint.textContent = "点空白处可以再弹一次";
+    }
+
+    closeBtn.addEventListener("click", closePopup);
+    popup.addEventListener("click", function (e) {
+      if (e.target === closeBtn) return;
+      // 点弹窗主体：晃一下
+      popup.classList.remove("shake");
+      void popup.offsetWidth;
+      popup.classList.add("shake");
+    });
+    document.body.addEventListener("click", function (e) {
+      if (popup.style.display === "none") reopen();
+    });
+  })();
+</script>
+</body>
+</html>
