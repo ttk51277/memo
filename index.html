@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>新留言</title>
@@ -27,157 +28,13 @@
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
-    /* 桌面：深色扫描线底 + 复古桌面壁纸感 */
-    background:
-      radial-gradient(ellipse at 50% 38%, #1c2230 0%, #0c0f16 55%, #05060a 100%);
+    /* 透明背景：让弹窗像直接浮在宿主页面上，而不是一张“假桌面” */
+    background: transparent;
     overflow: hidden;
     font-family: "RetroPixel", "SimSun", "宋体", "Courier New", monospace;
     cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h1v1h-1zM1 7h1v1h-1zM1 8h1v1h-1zM1 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1z' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E") 0 0, auto;
   }
 
-  /* 桌面扫描线 + 轻微暗角 */
-  .desk::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0 2px, transparent 2px 4px);
-    pointer-events: none;
-    z-index: 1;
-  }
-  .desk::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /* ---------- 桌面图标（左下角，摆拍用） ---------- */
-  .desktop-icons {
-    position: fixed;
-    left: 18px;
-    top: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    z-index: 2;
-  }
-  .dicon {
-    width: 62px;
-    text-align: center;
-    font-size: 10px;
-    color: #d8d8d8;
-    letter-spacing: 1px;
-    text-shadow: 1px 1px 0 #000;
-    user-select: none;
-    -webkit-font-smoothing: none;
-    opacity: 0.85;
-  }
-  .dicon .glyph {
-    display: block;
-    margin: 0 auto 3px;
-    width: 32px;
-    height: 32px;
-    image-rendering: pixelated;
-  }
-  .dicon:hover { color: #fff; opacity: 1; }
-
-  /* ---------- 任务栏（底部，Win95 风） ---------- */
-  .taskbar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 4px;
-    background: #000;
-    border-top: 2px solid var(--edge-light);
-    z-index: 5;
-    font-family: "Courier New", monospace;
-  }
-  .start-btn {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    height: 22px;
-    padding: 0 8px 0 5px;
-    background: #000;
-    color: #fff;
-    border: 2px solid #000;
-    box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #555;
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    cursor: inherit;
-  }
-  .start-btn:active {
-    box-shadow: inset -2px -2px 0 #fff, inset 2px 2px 0 #555;
-  }
-  .start-btn .flag {
-    width: 12px;
-    height: 12px;
-    background:
-      linear-gradient(90deg, transparent 0 1px, #000 1px 2px, transparent 2px 5px, #000 5px 6px, transparent 6px),
-      linear-gradient(0deg, transparent 0 1px, #000 1px 2px, transparent 2px 5px, #000 5px 6px, transparent 6px),
-      #fff;
-    image-rendering: pixelated;
-  }
-  .taskbar-sep { width: 2px; height: 18px; background: #333; margin: 0 4px; }
-  .task-btn {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    height: 22px;
-    padding: 0 10px;
-    background: #000;
-    color: #fff;
-    border: 2px solid #000;
-    box-shadow: inset 2px 2px 0 #666, inset -2px -2px 0 #222;
-    font-family: "Courier New", monospace;
-    font-size: 10px;
-    letter-spacing: 1px;
-    cursor: inherit;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 150px;
-  }
-  .task-btn.active {
-    box-shadow: inset -2px -2px 0 #666, inset 2px 2px 0 #222;
-  }
-  .task-btn .mini {
-    width: 8px;
-    height: 8px;
-    background: #fff;
-    flex: none;
-  }
-  .taskbar-spacer { flex: 1; }
-  .tray {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 22px;
-    padding: 0 8px;
-    background: #000;
-    box-shadow: inset 2px 2px 0 #555, inset -2px -2px 0 #222;
-    color: var(--ink-dim);
-    font-size: 10px;
-    letter-spacing: 1px;
-  }
-  .tray .speaker {
-    width: 10px;
-    height: 10px;
-    background:
-      linear-gradient(90deg, #fff 0 2px, transparent 2px),
-      linear-gradient(0deg, transparent 0 3px, #fff 3px 5px, transparent 5px 8px, #fff 8px 10px, transparent 10px);
-    background-size: 100% 100%;
-    image-rendering: pixelated;
-  }
 
   /* ---------- 留言弹窗 ---------- */
   .popup {
@@ -343,45 +200,7 @@
 </style>
 </head>
 <body>
-  <div class="desk">
-    <!-- 桌面图标 -->
-    <div class="desktop-icons" aria-hidden="true">
-      <div class="dicon">
-        <svg class="glyph" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="1" y="2" width="14" height="10" fill="#1f3b6e"/>
-          <rect x="1" y="2" width="14" height="2" fill="#7ea6e0"/>
-          <rect x="3" y="6" width="7" height="1" fill="#cfe0ff"/>
-          <rect x="3" y="8" width="5" height="1" fill="#cfe0ff"/>
-          <rect x="6" y="12" width="4" height="1" fill="#888"/>
-          <rect x="4" y="13" width="8" height="1" fill="#888"/>
-        </svg>
-        我的电脑
-      </div>
-      <div class="dicon">
-        <svg class="glyph" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="2" y="1" width="12" height="14" fill="#2b2b2b"/>
-          <rect x="2" y="1" width="12" height="2" fill="#c8c8c8"/>
-          <rect x="4" y="5" width="8" height="1" fill="#9a9a9a"/>
-          <rect x="4" y="7" width="6" height="1" fill="#9a9a9a"/>
-          <rect x="4" y="9" width="7" height="1" fill="#9a9a9a"/>
-          <rect x="4" y="11" width="4" height="1" fill="#9a9a9a"/>
-        </svg>
-        留言.txt
-      </div>
-      <div class="dicon">
-        <svg class="glyph" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="3" y="3" width="10" height="10" fill="#3a3a3a"/>
-          <rect x="3" y="3" width="10" height="2" fill="#777"/>
-          <rect x="3" y="11" width="10" height="2" fill="#222"/>
-          <rect x="6" y="6" width="4" height="1" fill="#ddd"/>
-          <rect x="6" y="8" width="4" height="1" fill="#ddd"/>
-        </svg>
-        回收站
-      </div>
-    </div>
-  </div>
-
-  <!-- 留言弹窗 -->
+  <!-- 只留一个弹窗：不再画桌面、图标、任务栏，像系统通知直接弹在宿主页面上 -->
   <div class="popup" id="popup" role="dialog" aria-label="新留言">
     <div class="titlebar" id="titlebar">
       <span class="title">新留言</span>
@@ -404,18 +223,6 @@
     </div>
   </div>
 
-  <!-- 任务栏 -->
-  <div class="taskbar" id="taskbar">
-    <div class="start-btn"><span class="flag"></span>开始</div>
-    <div class="taskbar-sep"></div>
-    <div class="task-btn active" id="taskMemo"><span class="mini"></span>新留言</div>
-    <div class="taskbar-spacer"></div>
-    <div class="tray">
-      <span class="speaker"></span>
-      <span id="trayClock">00:00</span>
-    </div>
-  </div>
-
 <script>
   (function () {
     var popup = document.getElementById("popup");
@@ -426,8 +233,6 @@
     var fromRow = document.getElementById("fromRow");
     var stampEl = document.getElementById("stamp");
     var clock = document.getElementById("clock");
-    var trayClock = document.getElementById("trayClock");
-    var taskMemo = document.getElementById("taskMemo");
 
     var MESSAGE = "好狗狗";
     var SENDER = "姐姐";
@@ -512,7 +317,7 @@
       var w = popup.offsetWidth || 300;
       var h = popup.offsetHeight || 200;
       var maxX = window.innerWidth - w - 8;
-      var maxY = window.innerHeight - 30 - h - 8;
+      var maxY = window.innerHeight - h - 8;
       if (x == null) x = Math.max(8, Math.min(maxX, window.innerWidth - w - 46));
       if (y == null) y = Math.max(8, Math.min(maxY, 56));
       x = Math.max(4, Math.min(maxX, x));
@@ -528,7 +333,6 @@
       popup.classList.remove("show");
       void popup.offsetWidth;
       popup.classList.add("show");
-      taskMemo.classList.add("active");
       placePopup(null, null);
       chime();          // 收到留言的“叮咚”
       playMessage();
@@ -541,26 +345,14 @@
       beep(220, 0.08, 0.05);
       popup.classList.remove("show");
       popup.style.display = "none";
-      taskMemo.classList.remove("active");
     }
 
     closeBtn.addEventListener("click", closePopup);
 
-    // 点任务栏上的“新留言”按钮重新打开
-    taskMemo.addEventListener("click", function (e) {
-      e.stopPropagation();
-      if (!popupOpen) openPopup();
-      else {
-        popup.classList.remove("shake");
-        void popup.offsetWidth;
-        popup.classList.add("shake");
-      }
-    });
-
-    // 点桌面空白处：如果弹窗没开，就再弹一次
+    // 弹窗关掉后，点页面任意处再弹一次
     document.addEventListener("click", function (e) {
       if (popupOpen) return;
-      if (e.target.closest("#taskbar") || e.target.closest("#popup")) return;
+      if (e.target.closest("#popup")) return;
       openPopup();
     });
 
@@ -600,7 +392,6 @@
     function tickClock() {
       var d = new Date();
       clock.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
-      trayClock.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes());
     }
     tickClock();
     setInterval(tickClock, 1000);
